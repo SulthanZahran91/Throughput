@@ -4,6 +4,55 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Phase 2: Core Abilities** — Playable emergency action layer for the hybrid operations-manager loop
+  - `engine/simulation.ts` — Added `activateAbility()` dispatcher plus concrete Priority Override, Turbo Crane, Deadline Freeze, Reject Contract, and Core Surge activation paths
+  - Priority Override spends 35 EP, safely interrupts only eligible cranes, assigns the selected order immediately, and returns current/projected ETA metadata
+  - Turbo Crane spends 35 EP for a 7s global speed boost; Deadline Freeze spends 60 EP and pauses order timers for 4s while shift time/cranes continue
+  - Reject Contract spends 1 System Integrity and removes the selected order; Core Surge spends 1 System Integrity for a stronger 6s global speed boost
+  - `engine/ability-preview.ts` — Fixed preview cloning so Map-backed grids survive what-if ETA projections and aligned SAVES/RISK/NO EFFECT outcome tags with the design spec
+  - `engine/eta-service.ts` — Fixed policy queue-position ETA calculation so selected-order previews compare against real queue order
+  - `engine/__tests__/abilities.test.ts` — Added focused coverage for all five abilities, preview helpers, freeze timer behavior, safe interruption, and ABILITY_USED events
+- **Phase 1: Simulation Foundations** — Complete implementation of all 8 subsystems for the hybrid operations-manager game design
+  - `engine/types.ts` — Expanded types: AutomationPolicy enum, full order taxonomy (VIP/Batch/Contract), variable breach damage, Emergency Power system, order diagnostics (bottleneck labels), exact ETA types, ability preview types, safe interruption model
+  - `engine/policy.ts` — 6-policy automation system with cooldown switching, policy-based order sorting, crane assignment integration
+  - `engine/order-taxonomy.ts` — VIP order creation, batch parent/child bundles, contract orders with variable breach damage
+  - `engine/ep-system.ts` — Emergency Power resource: spend/recover, streak tracking, VIP/queue-clear recovery triggers
+  - `engine/diagnostics.ts` — Order bottleneck labels (ALL CRANES BUSY, NO MATCHING ITEM, NO STORAGE SPACE, INPUT BLOCKED, OUTPUT CONGESTED, LOW DEADLINE, VIP RISK) and system-level diagnostics
+  - `engine/eta-service.ts` — Exact ETA prediction computing travel/transfer/queue time with ON TRACK/LIKELY BREACH/BLOCKED designations
+  - `engine/ability-preview.ts` — Projection hooks for Priority Override, Turbo, Freeze, Reject, Core Surge abilities
+  - `engine/simulation.ts` — Integrated policy cooldown, variable breach damage, EP tracking, integrity-based shift end, ability ticking, speed multipliers
+  - `engine/crane.ts` — Safe interruption model (isCraneInterruptible, interruptCrane, interruptMultipleCranes), speed multiplier support
+  - `store/gameStore.ts` — Synced new state fields: currentPolicy, policyCooldownRemaining, ep, epMax, integrity, maxIntegrity
+- **Design Specification** — Complete `THROUGHPUT-DESIGN.md` defining the hybrid operations-manager game: emergency abilities, exact ETA, policy system, mobile-first operations board, upgrade/contract system, difficulty curves
+- **Phase Planning Issues** — 6 GitHub issues created covering all implementation phases:
+  - #1: Phase 1 — Simulation Foundations (policy, taxonomy, economy, ETA)
+  - #2: Phase 2 — Core Abilities (5 emergency actions)
+  - #3: Phase 3 — Mobile-First UI (operations board, action bar)
+  - #4: Phase 4 — Upgrades and Contracts (roguelite layer)
+  - #5: Phase 5 — Balance and Tuning (difficulty curves)
+  - #6: First Vertical Slice (3-shift integrated milestone)
+- **Phase 11: Backend Roguelite Persistence** - New schema and APIs for roguelite meta-progression and run history
+  - `backend/cmd/server/migrations/003_roguelite.sql` - Drops old levels/progress tables, creates meta + runs tables with indexes
+  - `backend/internal/models/meta.go` - Meta, MetaResponse, MetaUpdate structs
+  - `backend/internal/models/run.go` - Run, RunSubmission structs with cratesEarned
+  - `backend/internal/storage/meta.go` - GetMeta, UpsertMeta, EnsureMeta, UpdateMetaBestScores queries
+  - `backend/internal/storage/runs.go` - InsertRun, GetRunsByDevice queries
+  - `backend/internal/services/meta.go` - GetMeta, UpdateMeta with union/merge strategy
+  - `backend/internal/services/runs.go` - SubmitRun inserts run + updates meta stats atomically
+  - `backend/internal/api/meta.go` - GET /api/meta, PUT /api/meta handlers
+  - `backend/internal/api/runs.go` - POST /api/runs handler
+  - Updated `api/router.go` - New route registration for meta/runs instead of levels/progress
+  - Updated `cmd/server/main.go` - Wire new services, add PUT to CORS methods, remove old level/progress wiring
+  - Deleted old files: levels.go, progress.go (api, services, storage, models)
+- **Phase 11: Frontend API Sync** - Offline-friendly backend sync
+  - `frontend/src/api/client.ts` - API client with GET /api/meta, PUT /api/meta, POST /api/runs
+  - `frontend/src/api/index.ts` - Barrel export
+  - `App.tsx` - Sync meta from backend on mount
+  - `VictoryScreen.tsx`, `RunOverScreen.tsx` - Fire-and-forget POST /api/runs on run end with cratesEarned
+- **Deployment Config** - Fixed docker-compose.yml DATABASE_URL password masking artifact
+- **Docs** - This CHANGELOG entry per AGENTS.md requirements
+
 ### Fixed
 - **Run Progression Order Totals** - Restored order completion/failure tracking in engine stats
   - `completeOrder()` now increments `ordersCompleted`
