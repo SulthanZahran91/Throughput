@@ -4,7 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Mobile viewport stability** - Replaced `h-screen`/`100vh` with `100dvh` in `App.tsx`, `GameScreen.tsx`, and `index.css` so the layout no longer jumps when the mobile browser chrome collapses/expands.
+- **Copy** - Replaced an em-dash in the Integrity Action Confirm sheet warning with a colon.
+
 ### Added
+- **Issue completion pass: Phase 4/5/vertical-slice glue** — Completed the remaining gameplay gaps behind the open GitHub issues.
+  - Added contract/debt upgrades (`hostile_sla`, `debt_financing`) that opt players into explicit contract orders with visible breach damage/rewards.
+  - Enabled same-type batch order spawning from Shift 3, and Shift 2+ VIP pressure without requiring the old `vip_clients` gate.
+  - Implemented stackable upgrade effects for crane speed, transfer time, shift time, and deadline length.
+  - Added rarity-weighted upgrade offerings, prerequisite filtering, real rerolls, resolved held-upgrade metadata, and next-shift preview UI.
+  - Replaced the placeholder unlock shop with a functional crate-based unlock screen.
+  - Applied difficulty EP recovery tuning (Normal 100%, Hard 80%, Brutal 60%), Time Warp deadline drain, and Emergency Brake one-shot save.
+  - Synced run HP from engine integrity so variable breach damage and integrity abilities carry across shifts correctly.
+
+### Added
+- **Phase 3: Mobile-First UI** — Complete mobile-first responsive UI for the hybrid operations-manager gameplay
+  - `components/game/TopHUD.tsx` — Compact top bar with Shift number, countdown timer, System Integrity chunks, Emergency Power meter, Queue load, and Policy indicator
+  - `components/game/MobileOperationsBoard.tsx` — Operations board for mobile with Flow Status (input/output/storage), Zone Summaries (fullness % + risk labels), and Crane Task Board (per-crane job status)
+  - `components/game/ExpandableOrderStrip.tsx` — Always-visible critical order strip showing top 3 highest-risk orders with compact cards; expandable full queue with order diagnostics (ETA, bottleneck, breach risk) and ability preview integration (24→11 · SAVES)
+  - `components/game/BottomActionBar.tsx` — Bottom action bar with 6 buttons: Policy, Priority Override (35 EP), Turbo Crane (35 EP), Deadline Freeze (60 EP), Reject Contract (1 HP), Core Surge (1 HP); each shows cost, disabled state, and active indicators
+  - `components/game/PolicyPickerSheet.tsx` — Bottom sheet policy picker with icon, description, cooldown display, and active state for all 6 automation policies
+  - `components/game/IntegrityActionConfirmSheet.tsx` — Confirmation sheet for Reject Contract and Core Surge, showing net integrity gain/loss and HP-after calculation
+  - `store/uiStore.ts` — Added Phase 3 state: selectedAbility, showPolicyPicker, showConfirmSheet, confirmAction, confirmTargetOrderId, isOrderStripExpanded with corresponding actions
+  - `components/screens/GameScreen.tsx` — Rewritten with mobile-first responsive layout: mobile (TopHUD → OpsBoard → OrderStrip → ActionBar) and desktop (lg+) with detailed grid + order panel + stats panel; integrated ability activation via engine simulation (activateAbility, switchSimulationPolicy) with correct ability ID mapping
 - **Phase 2: Core Abilities** — Playable emergency action layer for the hybrid operations-manager loop
   - `engine/simulation.ts` — Added `activateAbility()` dispatcher plus concrete Priority Override, Turbo Crane, Deadline Freeze, Reject Contract, and Core Surge activation paths
   - Priority Override spends 35 EP, safely interrupts only eligible cranes, assigns the selected order immediately, and returns current/projected ETA metadata
